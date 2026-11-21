@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="kelua-versione" content="v4 · 21/11 16:30">
+<meta name="kelua-versione" content="v5 · 21/11 17:15">
 <title>Vota la tua Gula Fit</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
@@ -138,7 +138,7 @@
   <div class="box">
     <div class="ruota" aria-hidden="true">🍀</div>
     <h2 id="fortuna-titolo">Vuoi tentare la fortuna?</h2>
-    <p>Gira la ruota di Kelūa: si vince una volta su due, con sconti da usare subito allo stand. Usiamo i dati che hai appena inserito, non devi riscriverli.</p>
+    <p>Gira la ruota di Kelūa: si vince una volta su due, con sconti da usare subito allo stand. Non devi scrivere altro.</p>
     <label class="campo" id="fortuna-email-box" style="display:none;text-align:left"><span>La tua email <em>(serve per la ruota: un giro a persona)</em></span><input id="fortuna-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
     <label class="campo" id="fortuna-tel-box" style="display:none;text-align:left"><span>Il tuo telefono <em>(serve per la ruota: un giro a persona)</em></span><input id="fortuna-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="es. 333 123 4567"></label>
     <button class="si" id="fortuna-si" type="button">Sì, giro la ruota!</button>
@@ -316,7 +316,7 @@ function mostraEsito(primo, cl, titolo){
 function proponiRuota(c){
   clearTimeout(timerReset);                         // sul tablet: niente azzeramento finché non sceglie
   $('#fortuna').style.display = 'flex';
-  const serveTel = !c.telefono, serveEmail = !RE_EMAIL.test(c.email || '');
+  const serveTel = false, serveEmail = false;   // 21/11 17:15: la ruota non chiede più nessun dato
   $('#fortuna-tel-box').style.display = serveTel ? 'block' : 'none';
   $('#fortuna-email-box').style.display = serveEmail ? 'block' : 'none';
   ['#fortuna-tel','#fortuna-email'].forEach(s => { $(s).value = ''; $(s).classList.remove('no'); });

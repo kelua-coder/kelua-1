@@ -716,8 +716,8 @@
       dati.telefono = $('telefono').value.trim();
       dati.sito = $('sito').value;
       $('email').removeAttribute('aria-invalid'); $('telefono').removeAttribute('aria-invalid');
-      if (!emailOk(dati.email)) { stato.occupato = false; aggiornaCrm(); $('email').setAttribute('aria-invalid', 'true'); $('email').focus(); return mostraErrore('Controlla l’email: sembra non valida.'); }
-      if (!telOk(dati.telefono)) { stato.occupato = false; aggiornaCrm(); $('telefono').setAttribute('aria-invalid', 'true'); $('telefono').focus(); return mostraErrore('Controlla il numero di telefono.'); }
+      if (dati.email && !emailOk(dati.email)) { stato.occupato = false; aggiornaCrm(); $('email').setAttribute('aria-invalid', 'true'); $('email').focus(); return mostraErrore('Controlla l’email: sembra non valida.'); }
+      if (dati.telefono && !telOk(dati.telefono)) { stato.occupato = false; aggiornaCrm(); $('telefono').setAttribute('aria-invalid', 'true'); $('telefono').focus(); return mostraErrore('Controlla il numero di telefono.'); }
     }
     chiama('gira', dati).then(function (r) {
       applicaInfo(r);
@@ -803,7 +803,7 @@
     var CLASSIFICA = 'https://kelua.it/momenti/vegan-village-roma-2026/classifica/';
     var d = null;
     try { d = JSON.parse(sessionStorage.getItem('kelua_da_classifica') || 'null'); } catch(e) {}
-    var valido = d && d.accettaRuota === true && d.email && d.telefono && (Date.now() - d.t) < 20*60*1000;
+    var valido = d && d.accettaRuota === true && d.nome && (Date.now() - d.t) < 20*60*1000;
     var modulo = document.getElementById('modulo');
     if (modulo) modulo.style.display = 'none';
 
