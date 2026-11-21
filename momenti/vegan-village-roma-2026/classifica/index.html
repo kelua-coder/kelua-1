@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="kelua-versione" content="v4 · 21/11 16:30">
 <title>Vota la tua Gula Fit</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
@@ -98,9 +99,9 @@
 
     <section id="contatti">
       <h2>4 · I tuoi contatti</h2>
-      <p class="hint">Ci servono per contare un voto a persona.</p>
+      <p class="hint">Il nome è obbligatorio. Email e telefono sono facoltativi: servono se vuoi girare la ruota o ricevere le nostre novità.</p>
       <label class="campo"><span>Nome</span><input id="c-nome" type="text" autocomplete="given-name" maxlength="60"></label>
-      <label class="campo"><span>Email</span><input id="c-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
+      <label class="campo"><span>Email <em>(facoltativo)</em></span><input id="c-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
       <label class="campo"><span>Telefono <em>(facoltativo)</em></span><input id="c-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="es. 333 123 4567"></label>
       <label class="spunta"><input id="c-info" type="checkbox"><span>Ho letto l'<a href="https://kelua.it/momenti/vegan-village-roma-2026/classifica/privacy/" target="_blank" rel="noopener">informativa privacy</a></span></label>
       <label class="spunta"><input id="c-mkt" type="checkbox"><span>Voglio ricevere novità, eventi e offerte di Kelūa via email e WhatsApp<small>Facoltativo: voti lo stesso anche senza.</small></span></label>
@@ -138,6 +139,7 @@
     <div class="ruota" aria-hidden="true">🍀</div>
     <h2 id="fortuna-titolo">Vuoi tentare la fortuna?</h2>
     <p>Gira la ruota di Kelūa: si vince una volta su due, con sconti da usare subito allo stand. Usiamo i dati che hai appena inserito, non devi riscriverli.</p>
+    <label class="campo" id="fortuna-email-box" style="display:none;text-align:left"><span>La tua email <em>(serve per la ruota: un giro a persona)</em></span><input id="fortuna-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
     <label class="campo" id="fortuna-tel-box" style="display:none;text-align:left"><span>Il tuo telefono <em>(serve per la ruota: un giro a persona)</em></span><input id="fortuna-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="es. 333 123 4567"></label>
     <button class="si" id="fortuna-si" type="button">Sì, giro la ruota!</button>
     <button class="no" id="fortuna-no" type="button">No, grazie</button>
@@ -180,6 +182,7 @@ function contatti(){
     email: $('#c-email').value.trim().toLowerCase(),
     telefono: telNorm($('#c-tel').value),
     telScritto: $('#c-tel').value.trim() !== '',
+    emailScritta: $('#c-email').value.trim() !== '',
     informativa: $('#c-info').checked,
     marketing: $('#c-mkt').checked
   };
@@ -233,10 +236,11 @@ function aggiorna(){
     const c = contatti();
     $('#c-email').classList.toggle('no', !!$('#c-email').value && !RE_EMAIL.test(c.email));
     $('#c-tel').classList.toggle('no', !!$('#c-tel').value && !c.telefono);
-    if (!RE_EMAIL.test(c.email)) manca.push('un’email valida');
+    if (c.emailScritta && !RE_EMAIL.test(c.email)) manca.push('un’email valida (o lasciala vuota)');
     if (c.nome.length < 2) manca.push('il nome');
     if (c.telScritto && !c.telefono) manca.push('un telefono valido (o lascialo vuoto)');
     if (!c.informativa) manca.push('la spunta sull’informativa');
+    if (c.marketing && !c.emailScritta && !c.telScritto) manca.push('un’email o un telefono per ricevere le novità');
   }
   $('#invia').disabled = manca.length > 0 || invio;
   $('#mancano').textContent = manca.length ? 'Manca ' + manca.join(', ') : '';
@@ -268,7 +272,7 @@ $('#invia').onclick = async () => {
   $('#errore').style.display = 'none';
   try{
     const c = eta === MINORE ? {} : contatti();
-    const r = await api('vota', Object.assign({ordine, genere, eta, fonte: FONTE, pagina: 'v3'}, c));
+    const r = await api('vota', Object.assign({ordine, genere, eta, fonte: FONTE, pagina: 'v4'}, c));
     if (!r || !r.ok){
       const msg = {
         chiusa: 'La votazione è chiusa. Grazie!',
@@ -279,7 +283,7 @@ $('#invia').onclick = async () => {
     }
     if (!STAND){ try{ localStorage.setItem(CHIAVE, JSON.stringify({primo: ordine[0], t: Date.now()})); }catch(e){} }
     mostraEsito(ordine[0], r.classifica, 'Voto registrato');
-    if (eta !== MINORE && c.email) proponiRuota(c);
+    if (eta !== MINORE) proponiRuota(c);
   }catch(e){
     $('#errore').textContent = (e && e.message) || 'Errore di rete. Riprova tra un attimo.';
     $('#errore').style.display = 'block';
@@ -312,16 +316,21 @@ function mostraEsito(primo, cl, titolo){
 function proponiRuota(c){
   clearTimeout(timerReset);                         // sul tablet: niente azzeramento finché non sceglie
   $('#fortuna').style.display = 'flex';
-  const serveTel = !c.telefono;
+  const serveTel = !c.telefono, serveEmail = !RE_EMAIL.test(c.email || '');
   $('#fortuna-tel-box').style.display = serveTel ? 'block' : 'none';
-  $('#fortuna-tel').value = ''; $('#fortuna-tel').classList.remove('no');
+  $('#fortuna-email-box').style.display = serveEmail ? 'block' : 'none';
+  ['#fortuna-tel','#fortuna-email'].forEach(s => { $(s).value = ''; $(s).classList.remove('no'); });
   $('#fortuna-si').onclick = () => {
-    let tel = c.telefono;
+    let tel = c.telefono, mail = c.email;
+    if (serveEmail){
+      mail = $('#fortuna-email').value.trim().toLowerCase();
+      if (!RE_EMAIL.test(mail)){ $('#fortuna-email').classList.add('no'); $('#fortuna-email').focus(); return; }
+    }
     if (serveTel){
       tel = telNorm($('#fortuna-tel').value);
       if (!tel){ $('#fortuna-tel').classList.add('no'); $('#fortuna-tel').focus(); return; }
     }
-    const dati = {nome: c.nome, email: c.email, telefono: tel, marketing: !!c.marketing,
+    const dati = {nome: c.nome, email: mail, telefono: tel, marketing: !!c.marketing,
                   accettaRuota: true, t: Date.now(),
                   ritorno: STAND ? location.href : ''};   // la ruota torna qui con «Prossimo cliente»
     try{ sessionStorage.setItem(CHIAVE_RUOTA, JSON.stringify(dati)); }catch(e){}
@@ -358,6 +367,29 @@ function init(){
 }
 
 init();
+
+// ── Aggiornamento automatico (tablet sempre acceso) ──────────────────────────
+// Ogni minuto controlla se sul sito c'è una versione nuova di questa pagina.
+// Si ricarica solo quando nessuno sta votando, con un indirizzo nuovo per saltare la cache.
+const VERSIONE_PAGINA = (document.querySelector('meta[name="kelua-versione"]') || {}).content || '';
+function inattivo(){
+  const campi = ['#c-nome','#c-email','#c-tel'].some(s => $(s).value.trim() !== '');
+  return $('#voto').style.display !== 'none' && !ordine.length && !genere && !eta && !campi && !invio
+    && $('#fortuna').style.display !== 'flex';
+}
+async function controllaVersione(){
+  if (!VERSIONE_PAGINA || document.hidden || !/^https?:/.test(location.protocol) || !inattivo()) return;
+  try{
+    const t = await fetch(location.pathname + '?controllo=' + Date.now(), {cache: 'no-store'}).then(r => r.text());
+    const m = t.match(/name="kelua-versione" content="([^"]+)"/);
+    if (m && m[1] !== VERSIONE_PAGINA && inattivo()){
+      const u = new URL(location.href);
+      u.searchParams.set('v', m[1].replace(/[^\w]/g, ''));
+      location.replace(u.toString());
+    }
+  }catch(e){}
+}
+setInterval(controllaVersione, 60000);
 
 // telefono che ha già votato: mostra la classifica invece del modulo
 if (!STAND){

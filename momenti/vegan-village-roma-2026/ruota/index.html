@@ -170,7 +170,7 @@
     <div class="disc"><div class="rotor" id="rotor"><svg id="wheel" viewBox="-200 -200 400 400"></svg></div></div>
     <div class="hub"><span></span></div>
   </section>
-  <button class="giu" type="button" id="giu">Scorri e gira la ruota ↓</button>
+  <button class="giu" type="button" id="giu">Tocca o trascina la ruota per girarla</button>
   </div>
 
   <div class="piega">
@@ -503,8 +503,10 @@
     var n = stato.spicchi.length, seg = 360 / n;
     var jitter = (Math.random() - 0.5) * seg * 0.6;
     var centro = i * seg + seg / 2 + jitter;
+    var arrivo = (((360 - centro) % 360) + 360) % 360;
+    if (giri > 0 && window.__keluaDirezione === -1) return Math.floor(stato.rotazione / 360) * 360 - 360 * giri + arrivo;
     var base = Math.ceil(stato.rotazione / 360) * 360 + 360 * giri;
-    return base + (((360 - centro) % 360) + 360) % 360;
+    return base + arrivo;
   }
   function giraRuota(i) {
     return new Promise(function (ok) {
@@ -655,6 +657,7 @@
   function mostraErrore(t) { err.textContent = t; err.hidden = false; }
 
   function mostraRisultato(r) {
+    try { sessionStorage.removeItem('kelua_da_classifica'); } catch(e) {}
     $('step-play').hidden = true;
     var vince = !!r.vincente;
     $('r-eyebrow').textContent = r.giaGiocato ? 'Hai già girato la ruota' : (vince ? 'Hai vinto' : 'Niente sconto, ma…');
@@ -679,6 +682,7 @@
   }
 
   function ricomincia() {
+    try { sessionStorage.removeItem('kelua_da_classifica'); } catch(e) {}
     if (window.__keluaRitorno) { location.href = window.__keluaRitorno; return; }
     chiudiEsito();
     $('step-result').hidden = true;
@@ -826,10 +830,44 @@
     metti('gdpr', true);            // accettato nel popup della classifica
     metti('mkt', !!d.marketing);    // stessa scelta fatta nella classifica
     if (typeof aggiornaCrm === 'function') { try { aggiornaCrm(); } catch(e) {} }
-    // I dati si usano una volta sola
-    try { sessionStorage.removeItem('kelua_da_classifica'); } catch(e) {}
+    // I dati restano finché il giro non è fatto: si cancellano in mostraRisultato() e ricomincia()
     // Sul tablet: «Prossimo cliente →» torna alla classifica
     if (d.ritorno) { window.__keluaRitorno = d.ritorno; }
+  })();
+
+  // ── Kelūa · girare la ruota col dito (21/11 sera) ──────────────────────
+  (function(){
+    var btn  = document.getElementById('btn');
+    var area = document.querySelector('.wheel-zone') || document.getElementById('rotor');
+    if (!btn || !area) return;
+    btn.style.display = 'none';                 // resta nel DOM: lo «premiamo» noi
+    if (document.getElementById('vai-classifica')) {
+      // Arrivato senza voto: la ruota non si gira, la riga sotto porta all'invito
+      var giu = document.getElementById('giu');
+      if (giu) giu.textContent = 'Per girarla, prima vota la classifica ↓';
+      return;
+    }
+    area.removeAttribute('aria-hidden');
+    area.style.touchAction = 'pan-y';           // la pagina continua a scorrere in verticale
+    area.style.cursor = 'grab';
+    area.setAttribute('role', 'button');
+    area.setAttribute('aria-label', 'Gira la ruota');
+    area.tabIndex = 0;
+    var x0 = null, y0 = null, t0 = 0;
+    function gira(dir){
+      window.__keluaDirezione = dir || 1;       // +1 verso destra, -1 verso sinistra
+      if (!btn.disabled) btn.click();
+    }
+    area.addEventListener('pointerdown', function(e){ x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); });
+    area.addEventListener('pointerup', function(e){
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0, dt = Date.now() - t0; x0 = null;
+      var tocco  = Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 600;
+      var spinta = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy);
+      if (tocco) gira(1); else if (spinta) gira(dx > 0 ? 1 : -1);
+    });
+    area.addEventListener('pointercancel', function(){ x0 = null; });
+    area.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gira(1); } });
   })();
 })();
 </script>
