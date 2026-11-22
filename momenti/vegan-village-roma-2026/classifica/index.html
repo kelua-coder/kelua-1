@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="kelua-versione" content="v5 · 21/11 17:15">
+<meta name="kelua-versione" content="v7 · 21/11 22:30">
 <title>Vota la tua Gula Fit</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
@@ -64,16 +64,46 @@
   .spunta a{color:var(--preto);font-weight:700}
   .spunta small{display:block;font-size:12px;opacity:.7;margin-top:3px}
   .minore{background:#fff;border-radius:12px;padding:12px 14px;font-size:14px;display:none}
-  #fortuna{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;
-           background:rgba(29,26,22,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  #fortuna .box{background:var(--bege);border-radius:24px;max-width:440px;width:100%;padding:26px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-  #fortuna .ruota{font-size:56px;line-height:1;margin-bottom:6px}
-  #fortuna h2{font-size:26px;margin:4px 0 8px}
-  #fortuna p{font-size:15px;line-height:1.4;margin:0 0 16px}
-  #fortuna .si{display:block;width:100%;padding:17px;border:0;border-radius:16px;background:var(--laranja);color:#fff;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
-  #fortuna .no{display:block;width:100%;margin-top:10px;padding:13px;border:2px solid var(--preto);border-radius:16px;background:transparent;color:var(--preto);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-  #fortuna small{display:block;font-size:11.5px;line-height:1.4;opacity:.75;margin-top:14px}
-  #fortuna small a{color:inherit;font-weight:700}
+  /* esito a pannelli */
+  #esito .griglia{display:grid;gap:14px;text-align:left}
+  #esito .pann{background:#fff;border-radius:20px;padding:16px}
+  #esito .pann h2{margin:0 0 4px;font-size:19px}
+  #esito .classifica .mini{gap:12px}
+  #esito .classifica .mini .r{font-size:16px;grid-template-columns:34px 1fr 80px}
+  #esito .classifica .bar{height:14px}
+  #esito .tuo{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-weight:700}
+  #esito .tuo img{height:56px}
+  #esito .ig{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+  #esito .ig .qr{width:132px;height:132px;display:block;border-radius:10px}
+  #esito .ig .k{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa)}
+  #esito .ig .h{font-size:22px;font-weight:800;line-height:1.1;margin:4px 0}
+  #esito .ig a.btn-ig{display:none;margin-top:8px;padding:11px 14px;border-radius:12px;background:var(--preto);color:var(--bege);text-decoration:none;font-weight:800;font-size:15px;text-align:center}
+  #esito .fortuna{text-align:center;background:var(--preto);color:var(--bege)}
+  #esito .fortuna h2{color:var(--bege)}
+  #esito .ruota-prev{width:150px;height:auto;display:block;margin:6px auto 10px}
+  #esito .ruota-prev .gira{transform-origin:50px 50px;animation:gira-lento 14s linear infinite}
+  @keyframes gira-lento{to{transform:rotate(360deg)}}
+  #esito .btn-fortuna{display:block;width:100%;padding:18px;border:0;border-radius:16px;background:var(--laranja);color:#fff;font:inherit;font-weight:900;font-size:22px;cursor:pointer;box-shadow:0 6px 0 #c4501d}
+  #esito .btn-fortuna:active{transform:translateY(3px);box-shadow:0 3px 0 #c4501d}
+  #esito .fortuna small{display:block;font-size:11px;line-height:1.35;opacity:.75;margin-top:10px}
+  #esito .fortuna small a{color:inherit;font-weight:700}
+  #esito .btn-prossimo{display:none;width:100%;margin-top:12px;padding:14px;border:2px solid var(--preto);border-radius:14px;background:transparent;color:var(--preto);font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+  @media (min-width:700px){
+    #esito .griglia{grid-template-columns:1.35fr 1fr;grid-template-areas:"cl ig" "cl fo" "cl pr";align-items:start}
+    #esito .classifica{grid-area:cl;padding:22px}
+    #esito .classifica h2{font-size:24px}
+    #esito .classifica .mini .r{font-size:19px}
+    #esito .ig{grid-area:ig}
+    #esito .fortuna{grid-area:fo}
+    #esito .btn-prossimo{grid-area:pr;margin-top:0}
+  }
+  @media (max-width:699px){
+    #esito .ig .qr, #esito .ig .solo-qr{display:none}
+    #esito .ig{grid-template-columns:1fr}
+    #esito .ig a.btn-ig{display:block}
+    #esito .griglia .fortuna{order:-1}
+    #esito .griglia .classifica{order:-2}
+  }
   .errore{background:#fff;border:2px solid var(--rosa);border-radius:12px;padding:10px;margin-top:12px;font-size:14px;display:none}
   @media (min-width:700px){ .grid{grid-template-columns:repeat(4,1fr)} .card img{height:170px} main{max-width:900px} }
 </style>
@@ -122,30 +152,34 @@
       <div class="kicker">Grazie!</div>
       <h1 id="esito-titolo">Voto registrato</h1>
     </header>
-    <div class="top">
-      <img id="esito-img" alt="">
-      <div style="font-weight:700;margin-top:6px" id="esito-nome"></div>
+    <div class="griglia">
+      <div class="pann classifica">
+        <h2>Classifica live · Tutti</h2>
+        <p class="hint" id="esito-tot"></p>
+        <div class="tuo"><img id="esito-img" alt=""><span id="esito-nome"></span></div>
+        <div class="mini" id="esito-mini"></div>
+      </div>
+      <div class="pann ig">
+        <svg class="qr" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code Instagram @gulafit.italia"><rect width="100%" height="100%" fill="#fff"/><path d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM14 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM22 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM30 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM13 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM30 15h1v1h-1zM3 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM2 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM13 22h1v1h-1zM19 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1z" fill="#1d1a16"/></svg>
+        <div>
+          <div class="k">Seguici su IG</div>
+          <div class="h">@gulafit.italia</div>
+          <div class="solo-qr" style="font-size:14px;opacity:.8">Inquadra il QR col telefono</div>
+          <a class="btn-ig" href="https://www.instagram.com/gulafit.italia/" target="_blank" rel="noopener">Apri Instagram →</a>
+        </div>
+      </div>
+      <div class="pann fortuna" id="fortuna" style="display:none">
+        <h2>Ruota della fortuna</h2>
+        <div style="font-size:14px;opacity:.85">Si vince una volta su due, sconti da usare subito allo stand.</div>
+        <svg class="ruota-prev" viewBox="0 0 100 108" aria-hidden="true"><g class="gira"><path d="M50 50L50.00 2.00A48 48 0 0 1 74.00 8.43Z" fill="#FE7130"/><path d="M50 50L74.00 8.43A48 48 0 0 1 91.57 26.00Z" fill="#ECDEC1"/><path d="M50 50L91.57 26.00A48 48 0 0 1 98.00 50.00Z" fill="#F33355"/><path d="M50 50L98.00 50.00A48 48 0 0 1 91.57 74.00Z" fill="#FFFFFF"/><path d="M50 50L91.57 74.00A48 48 0 0 1 74.00 91.57Z" fill="#119660"/><path d="M50 50L74.00 91.57A48 48 0 0 1 50.00 98.00Z" fill="#ECDEC1"/><path d="M50 50L50.00 98.00A48 48 0 0 1 26.00 91.57Z" fill="#29A1BC"/><path d="M50 50L26.00 91.57A48 48 0 0 1 8.43 74.00Z" fill="#FFFFFF"/><path d="M50 50L8.43 74.00A48 48 0 0 1 2.00 50.00Z" fill="#FFC71C"/><path d="M50 50L2.00 50.00A48 48 0 0 1 8.43 26.00Z" fill="#ECDEC1"/><path d="M50 50L8.43 26.00A48 48 0 0 1 26.00 8.43Z" fill="#E72574"/><path d="M50 50L26.00 8.43A48 48 0 0 1 50.00 2.00Z" fill="#FFFFFF"/><circle cx="50" cy="50" r="48" fill="none" stroke="#1d1a16" stroke-width="2.5"/></g><circle cx="50" cy="50" r="10" fill="#1d1a16"/><text x="50" y="54" text-anchor="middle" font-size="11">🍀</text><path d="M50 3l-6 -1 6 12 6 -12z" fill="#1d1a16"/></svg>
+        <button class="btn-fortuna" id="fortuna-si" type="button">🍀 Mi sento fortunato</button>
+        <small>Toccando «Mi sento fortunato» accetti il <a href="https://kelua.it/momenti/vegan-village-roma-2026/regolamento.html" target="_blank" rel="noopener">regolamento della ruota</a> e confermi di aver letto la sua <a href="https://kelua.it/momenti/vegan-village-roma-2026/privacy.html" target="_blank" rel="noopener">informativa</a>.</small>
+      </div>
+      <button class="btn-prossimo" id="prossimo" type="button">Prossimo cliente →</button>
     </div>
-    <h2 style="text-align:left">Come sta andando</h2>
-    <p class="hint" style="text-align:left" id="esito-tot"></p>
-    <div class="mini" id="esito-mini"></div>
-    <button class="invia prossimo" id="prossimo" type="button" style="display:none">Prossima persona →</button>
     <p class="firma" style="margin-top:18px">Ti è piaciuta? La trovi allo stand e su kelua.it/shop</p>
   </section>
 </main>
-
-<div id="fortuna" role="dialog" aria-modal="true" aria-labelledby="fortuna-titolo">
-  <div class="box">
-    <div class="ruota" aria-hidden="true">🍀</div>
-    <h2 id="fortuna-titolo">Vuoi tentare la fortuna?</h2>
-    <p>Gira la ruota di Kelūa: si vince una volta su due, con sconti da usare subito allo stand. Non devi scrivere altro.</p>
-    <label class="campo" id="fortuna-email-box" style="display:none;text-align:left"><span>La tua email <em>(serve per la ruota: un giro a persona)</em></span><input id="fortuna-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
-    <label class="campo" id="fortuna-tel-box" style="display:none;text-align:left"><span>Il tuo telefono <em>(serve per la ruota: un giro a persona)</em></span><input id="fortuna-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="es. 333 123 4567"></label>
-    <button class="si" id="fortuna-si" type="button">Sì, giro la ruota!</button>
-    <button class="no" id="fortuna-no" type="button">No, grazie</button>
-    <small>Toccando «Sì» accetti il <a href="https://kelua.it/momenti/vegan-village-roma-2026/regolamento.html" target="_blank" rel="noopener">regolamento della ruota</a> e confermi di aver letto la sua <a href="https://kelua.it/momenti/vegan-village-roma-2026/privacy.html" target="_blank" rel="noopener">informativa privacy</a>. Un giro a persona.</small>
-  </div>
-</div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwVC_9u_8g6Sn2Qg9Sqhuu5qqhbf84_uz0eb5pqE8J7J6H280749Pv1Ajreek9Gri9Zgg/exec';
@@ -283,7 +317,7 @@ $('#invia').onclick = async () => {
     }
     if (!STAND){ try{ localStorage.setItem(CHIAVE, JSON.stringify({primo: ordine[0], t: Date.now()})); }catch(e){} }
     mostraEsito(ordine[0], r.classifica, 'Voto registrato');
-    if (eta !== MINORE) proponiRuota(c);
+    if (eta !== MINORE) proponiRuota(c); else $('#fortuna').style.display = 'none';
   }catch(e){
     $('#errore').textContent = (e && e.message) || 'Errore di rete. Riprova tra un attimo.';
     $('#errore').style.display = 'block';
@@ -309,43 +343,36 @@ function mostraEsito(primo, cl, titolo){
   if (STAND){
     $('#prossimo').style.display = 'block';
     clearTimeout(timerReset);
-    timerReset = setTimeout(reset, 12000);
+    timerReset = setTimeout(reset, 60000);            // nessuno tocca nulla per 1 minuto: si azzera
   }
+  preparaRuota();
+}
+
+// Mentre il cliente guarda la classifica, scarico in anticipo i premi della ruota
+// e «sveglio» il suo server: così la ruota si apre e gira più in fretta.
+const RUOTA_API = 'https://script.google.com/macros/s/AKfycbyfn4Lt9KBnn6_UATlhWTO5xUonERkOVICaxfbjsCOnWsIIfA3mchhRCwOxgGyfVFBu/exec';
+function preparaRuota(){
+  try{
+    const c = JSON.parse(sessionStorage.getItem('kelua_ruota_info') || 'null');
+    if (c && Date.now() - c.t < 5 * 60 * 1000) return;
+  }catch(e){}
+  fetch(RUOTA_API + '?api=info').then(r => r.text()).then(t => {
+    try{ JSON.parse(t); sessionStorage.setItem('kelua_ruota_info', JSON.stringify({t: Date.now(), info: t})); }catch(e){}
+  }).catch(() => {});
 }
 
 function proponiRuota(c){
-  clearTimeout(timerReset);                         // sul tablet: niente azzeramento finché non sceglie
-  $('#fortuna').style.display = 'flex';
-  const serveTel = false, serveEmail = false;   // 21/11 17:15: la ruota non chiede più nessun dato
-  $('#fortuna-tel-box').style.display = serveTel ? 'block' : 'none';
-  $('#fortuna-email-box').style.display = serveEmail ? 'block' : 'none';
-  ['#fortuna-tel','#fortuna-email'].forEach(s => { $(s).value = ''; $(s).classList.remove('no'); });
+  $('#fortuna').style.display = 'block';
   $('#fortuna-si').onclick = () => {
-    let tel = c.telefono, mail = c.email;
-    if (serveEmail){
-      mail = $('#fortuna-email').value.trim().toLowerCase();
-      if (!RE_EMAIL.test(mail)){ $('#fortuna-email').classList.add('no'); $('#fortuna-email').focus(); return; }
-    }
-    if (serveTel){
-      tel = telNorm($('#fortuna-tel').value);
-      if (!tel){ $('#fortuna-tel').classList.add('no'); $('#fortuna-tel').focus(); return; }
-    }
-    const dati = {nome: c.nome, email: mail, telefono: tel, marketing: !!c.marketing,
+    const dati = {nome: c.nome, email: c.email || '', telefono: c.telefono || '', marketing: !!c.marketing,
                   accettaRuota: true, t: Date.now(),
                   ritorno: STAND ? location.href : ''};   // la ruota torna qui con «Prossimo cliente»
     try{ sessionStorage.setItem(CHIAVE_RUOTA, JSON.stringify(dati)); }catch(e){}
     location.href = RUOTA_URL + (STAND && STAFF ? '?staff=' + encodeURIComponent(STAFF) : '');
   };
-  $('#fortuna-no').onclick = chiudiFortuna;
-  if (STAND) timerReset = setTimeout(reset, 30000);  // nessuna risposta in 30 s: passa al prossimo
-}
-function chiudiFortuna(){
-  $('#fortuna').style.display = 'none';
-  if (STAND){ clearTimeout(timerReset); timerReset = setTimeout(reset, 12000); }
 }
 
 function reset(){
-  $('#fortuna').style.display = 'none';
   clearTimeout(timerReset);
   ordine = []; genere = null; eta = null; invio = false;
   ['#c-nome','#c-email','#c-tel'].forEach(s => { $(s).value = ''; $(s).classList.remove('no'); });
@@ -375,7 +402,7 @@ const VERSIONE_PAGINA = (document.querySelector('meta[name="kelua-versione"]') |
 function inattivo(){
   const campi = ['#c-nome','#c-email','#c-tel'].some(s => $(s).value.trim() !== '');
   return $('#voto').style.display !== 'none' && !ordine.length && !genere && !eta && !campi && !invio
-    && $('#fortuna').style.display !== 'flex';
+    && $('#esito').style.display !== 'block';
 }
 async function controllaVersione(){
   if (!VERSIONE_PAGINA || document.hidden || !/^https?:/.test(location.protocol) || !inattivo()) return;

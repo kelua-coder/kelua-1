@@ -334,7 +334,15 @@
     }
     return ric.then(function (r) {
       if (!r.ok) throw new Error('Il server non risponde (' + r.status + ').');
-      return r.json();
+      if (fn !== 'getWheel') return r.json();
+      return r.text().then(function (testo) {
+        var o = JSON.parse(testo);
+        // Kelūa 22/11 · copia dei premi per disegnare subito la ruota alla prossima apertura
+        if (o && !o.errore && !(arg && arg.pin)) {
+          try { localStorage.setItem('kelua_ruota_info', JSON.stringify({ t: Date.now(), info: testo })); } catch (x) {}
+        }
+        return o;
+      });
     }).then(function (o) {
       if (o && o.errore) throw new Error(o.errore);
       if (fn === 'getWheel' && o) {
@@ -517,6 +525,48 @@
       rotor.addEventListener('transitionend', fine);
       setTimeout(fine, 6200);
       requestAnimationFrame(function () { rotor.style.transform = 'rotate(' + finale + 'deg)'; });
+      stato.rotazione = finale;
+    });
+  }
+
+  // Kelūa 22/11 · il giro parte al tocco a velocità costante; quando il server risponde
+  // la ruota rallenta fino allo spicchio che ha deciso lui (rotazionePer, partendo dall'angolo attuale).
+  var VEL = 720;                         // gradi al secondo mentre si aspetta il server
+  var giro = null;
+  function partiGiro() {
+    if (giro) return;
+    rotor.classList.remove('spin');
+    rotor.style.transition = 'none';
+    giro = { raf: 0, ultimo: performance.now(), dir: window.__keluaDirezione === -1 ? -1 : 1 };
+    function passo(ora) {
+      if (!giro) return;
+      var dt = Math.min(0.05, Math.max(0, (ora - giro.ultimo) / 1000)); giro.ultimo = ora;
+      stato.rotazione += giro.dir * VEL * dt;
+      rotor.style.transform = 'rotate(' + stato.rotazione + 'deg)';
+      giro.raf = requestAnimationFrame(passo);
+    }
+    giro.raf = requestAnimationFrame(passo);
+  }
+  // i = spicchio deciso dal server; null = nessun premio (errore): la ruota frena e si ferma dove capita
+  function fermaGiro(i) {
+    return new Promise(function (ok) {
+      if (!giro && (i === null || i === undefined || i < 0)) return ok();
+      var dir = giro ? giro.dir : 1;
+      if (giro) { cancelAnimationFrame(giro.raf); giro = null; }
+      var finale;
+      if (i === null || i === undefined || i < 0) finale = stato.rotazione + dir * VEL * 0.4;
+      else { window.__keluaDirezione = dir; finale = rotazionePer(i, 1); }
+      var dist = Math.abs(finale - stato.rotazione);
+      var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // easeOutCubic parte a circa 3 volte la velocità media: con questa durata la frenata non dà scatti
+      var durata = lento ? 0.8 : Math.max(1.2, Math.min(5, 3 * dist / VEL));
+      var fatto = false;
+      function fine() { if (fatto) return; fatto = true; rotor.removeEventListener('transitionend', fine); rotor.style.transition = ''; ok(); }
+      rotor.style.transition = 'transform ' + durata + 's cubic-bezier(.33,1,.68,1)';
+      rotor.addEventListener('transitionend', fine);
+      setTimeout(fine, durata * 1000 + 400);
+      void rotor.offsetWidth;            // il browser fissa il punto di partenza della frenata
+      rotor.style.transform = 'rotate(' + finale + 'deg)';
       stato.rotazione = finale;
     });
   }
@@ -719,20 +769,21 @@
       if (dati.email && !emailOk(dati.email)) { stato.occupato = false; aggiornaCrm(); $('email').setAttribute('aria-invalid', 'true'); $('email').focus(); return mostraErrore('Controlla l’email: sembra non valida.'); }
       if (dati.telefono && !telOk(dati.telefono)) { stato.occupato = false; aggiornaCrm(); $('telefono').setAttribute('aria-invalid', 'true'); $('telefono').focus(); return mostraErrore('Controlla il numero di telefono.'); }
     }
+    alCentro();
+    partiGiro();
     chiama('gira', dati).then(function (r) {
       applicaInfo(r);
       if (!stato.staff) scrivi(KEY_ESITO, JSON.stringify({ premio: r.premio, vincente: r.vincente, nota: r.nota, grande: r.grande, quando: r.quando }));
       if (r.giaGiocato) {
-        if (r.indice >= 0) posiziona(r.indice);
-        mostraRisultato(r);
-        return;
+        return fermaGiro(r.indice >= 0 ? r.indice : null).then(function () { mostraRisultato(r); });
       }
-      alCentro();
-      return giraRuota(r.indice).then(function () { mostraRisultato(r); });
+      return fermaGiro(r.indice).then(function () { mostraRisultato(r); });
     }).catch(function (e) {
-      stato.occupato = false;
-      aggiornaCrm();
-      mostraErrore(messaggio(e));
+      fermaGiro(null).then(function () {
+        stato.occupato = false;
+        aggiornaCrm();
+        mostraErrore(messaggio(e));
+      });
     });
   });
   $('next').addEventListener('click', ricomincia);
@@ -766,6 +817,21 @@
           stato.esitoSalvato = e;
         } catch (x) {}
       }
+    }
+
+    // Kelūa 22/11 · premi subito, senza aspettare il server; la fetch qui sotto aggiorna se qualcosa è cambiato
+    var pre = null;
+    try { pre = JSON.parse(sessionStorage.getItem('kelua_ruota_info') || 'null'); } catch (x) {}
+    if (!pre) { try { pre = JSON.parse(localStorage.getItem('kelua_ruota_info') || 'null'); } catch (x) {} }
+    if (pre && pre.info && Date.now() - pre.t < 30 * 60 * 1000) {
+      try {
+        var salvata = JSON.parse(pre.info);
+        if (salvata && salvata.spicchi && !salvata.errore) {
+          if (DOC_PRIVACY) salvata.privacyUrl = DOC_PRIVACY;
+          if (DOC_REGOLAMENTO) salvata.regolamentoUrl = DOC_REGOLAMENTO;
+          applicaInfo(salvata);
+        }
+      } catch (x) {}
     }
 
     chiama('getWheel', { pin: stato.pin }).then(function (info) {
