@@ -212,7 +212,13 @@ M715.158325,278.541595
 z"/>
 </svg><div class="tag">Benessere, selezionato.</div></div>
   <div class="body">
-    <div id="attesa"><p>Un attimo…</p></div>
+    <div id="attesa" class="hidden"><p>Un attimo…</p></div>
+    <div id="conferma">
+      <h1>Ci lasci?</h1>
+      <p>Vuoi smettere di ricevere le email di Kelūa<br>all'indirizzo <b id="em0"></b>?</p>
+      <button class="btn pieno" id="disiscrivi">Sì, disiscrivimi</button>
+      <p style="margin-top:18px"><a href="https://kelua.it/">No, voglio ricevere ancora le email</a></p>
+    </div>
     <div id="fatto" class="hidden">
       <h1>Fatto.</h1>
       <p>Non riceverai più email da Kelūa<br>all'indirizzo <b id="em1"></b>.</p>
@@ -240,7 +246,8 @@ const API = 'https://script.google.com/macros/s/AKfycbzij6inO1KYGefYvaQbPzN3guFp
 const q = new URLSearchParams(location.search);
 const email = (q.get('e') || '').trim().toLowerCase();
 const token = (q.get('t') || '').trim();
-const mostra = id => ['attesa','fatto','riattivato','errore'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id));
+const mostra = id => ['conferma','attesa','fatto','riattivato','errore'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id));
+document.getElementById('em0').textContent = email;
 document.getElementById('em1').textContent = email;
 document.getElementById('em2').textContent = email;
 async function invia(azione) {
@@ -250,7 +257,10 @@ async function invia(azione) {
     return await r.json();
   } catch (x) { return { ok: false }; }
 }
-(async () => { const r = await invia('disiscrivi'); mostra(r.ok ? 'fatto' : 'errore'); })();
+if (!email || !token) mostra('errore');
+document.getElementById('disiscrivi').addEventListener('click', async () => {
+  mostra('attesa'); const r = await invia('disiscrivi'); mostra(r.ok ? 'fatto' : 'errore');
+});
 document.getElementById('riattiva').addEventListener('click', async () => {
   mostra('attesa'); const r = await invia('riattiva'); mostra(r.ok ? 'riattivato' : 'errore');
 });
